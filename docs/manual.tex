@@ -1,0 +1,570 @@
+% The MOTHLISP OS manual.  Build:  cd docs && xelatex manual.tex && xelatex manual.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+% the fixed (not variable) font files, which every PDF writer handles
+\setmainfont{NotoSans}[Path=/usr/share/fonts/google-noto/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmonofont{NotoSansMono}[Path=/usr/share/fonts/google-noto/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold, Scale=0.92]
+\usepackage[margin=2.2cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{xcolor,graphicx,tabularx,booktabs,array,enumitem,fancyhdr,titlesec,multicol}
+\usepackage{fancyvrb}
+\usepackage[hidelinks]{hyperref}
+
+% the wooden-toy palette (Gruvbox light)
+\definecolor{paper}{HTML}{FBF1C7}
+\definecolor{ink}{HTML}{3C3836}
+\definecolor{wood}{HTML}{D5A266}
+\definecolor{wooddark}{HTML}{A8743F}
+\definecolor{red}{HTML}{CC241D}
+\definecolor{green}{HTML}{98971A}
+\definecolor{aqua}{HTML}{427B58}
+\definecolor{blue}{HTML}{458588}
+\definecolor{purple}{HTML}{B16286}
+\definecolor{orange}{HTML}{D65D0E}
+\definecolor{dim}{HTML}{7C6F64}
+\color{ink}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.25}
+
+\titleformat{\section}{\Large\bfseries\color{red}}{\thesection}{0.6em}{}[{\color{wood}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{wooddark}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\color{wooddark}\textbf{MOTHLISP OS}}
+\fancyhead[R]{\small\color{dim}my lisp machine}
+\fancyfoot[C]{\small\color{dim}\thepage}
+
+% boxes: typed input with the real answer, notes, and keys
+\DefineVerbatimEnvironment{code}{Verbatim}{fontsize=\small,formatcom=\color{ink},
+  frame=single,framerule=0.8pt,rulecolor=\color{wood},framesep=6pt}
+\newenvironment{screen}{\par\smallskip}{\par\smallskip}
+\newsavebox{\notebx}
+\newenvironment{note}[1][Note]{\def\notetitle{#1}\begin{lrbox}{\notebx}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  {\bfseries\color{wooddark}\notetitle}\par\smallskip}%
+  {\end{minipage}\end{lrbox}\par\noindent{\setlength{\fboxsep}{6pt}%
+  \fcolorbox{wooddark}{paper}{\usebox{\notebx}}}\par}
+\newcommand{\key}[1]{{\setlength{\fboxsep}{1.5pt}\setlength{\fboxrule}{0.4pt}%
+  \fcolorbox{wooddark}{wood}{\footnotesize\ttfamily\strut #1}}}
+\newcommand{\shot}[2][0.82]{\begin{center}\includegraphics[width=#1\linewidth]{screenshots/#2}\end{center}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ---------------------------------------------------------------- cover
+\begin{titlepage}
+\pagecolor{paper}
+\centering
+\vspace*{1.5cm}
+{\fontsize{40}{44}\selectfont\bfseries
+ \textcolor{red}{M}\textcolor{orange}{O}\textcolor{green}{T}\textcolor{blue}{H}%
+ \textcolor{purple}{L}\textcolor{red}{I}\textcolor{orange}{S}\textcolor{green}{P}\ \textcolor{aqua}{OS}\par}
+\vspace{0.4cm}
+{\Large\color{dim} my lisp machine\par}
+\vspace{1.2cm}
+\includegraphics[width=0.85\linewidth]{screenshots/home}\par
+\vspace{1.2cm}
+{\large The manual\par}
+\vspace{0.3cm}
+{\color{dim} A tiny operating system that turns an old PC into a Lisp machine:\\
+files, a vim-style editor, a Lisp workbench and a small algebra system,\\
+booting straight from a USB stick.\par}
+\vfill
+{\small\color{dim} Version 1.0 \quad·\quad MIT license \quad·\quad github.com/astridmotilla/mothlisp\par}
+\end{titlepage}
+\nopagecolor
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------- 1
+\section{What MOTHLISP is}
+
+MOTHLISP OS is a whole operating system in about 4 MB. It boots from a
+USB stick on an old PC, with no Linux or Windows underneath: just the
+machine's BIOS and MOTHLISP. It gives you:
+
+\begin{itemize}
+\item \textbf{Files} and an \textbf{editor} with vim keys, for notes and programs, kept in a
+  crash-safe file system on the stick;
+\item the \textbf{Workbench}, a Lisp prompt with colours, history and completion, that can
+  reach every part of the machine: memory, ports, the speaker, the screen;
+\item \textbf{Math}, a small Maxima: exact algebra, derivatives, integrals, limits, series,
+  equation solving, and graphs.
+\end{itemize}
+
+It started from SectorLISP, a Lisp that fits in the 512-byte boot sector of a disk, and
+the wish to make that idea practical on a 16-year-old Toshiba Satellite. Everything is
+small enough to read: the system is C and a little assembly, and the algebra is written in
+MOTHLISP's own Lisp.
+
+\subsection*{What you need}
+\begin{itemize}
+\item A PC that can boot from USB in BIOS (``legacy'') mode. Most machines from 2005 to 2015
+  can; many newer ones can with ``CSM'' or ``legacy boot'' switched on in their setup.
+\item A USB stick you don't need for anything else (any size; MOTHLISP uses 4.4 MB).
+  Writing MOTHLISP to it \textbf{erases everything on it}.
+\item Or no PC at all: MOTHLISP runs in the QEMU emulator.
+\end{itemize}
+
+% ---------------------------------------------------------------- 2
+\section{Getting started}
+
+\subsection{Trying it in QEMU}
+Download \texttt{mothlisp.img} from the GitHub release, install QEMU, and run:
+\begin{screen}
+\begin{code}
+qemu-system-i386 -m 64 -drive file=mothlisp.img,format=raw
+\end{code}
+\end{screen}
+Click into the window to type (\key{Ctrl}+\key{Alt}+\key{G} lets go of the mouse). Add
+\texttt{-audiodev pa,id=snd -machine pcspk-audiodev=snd} to hear the PC speaker. What you
+save is written into the image file.
+
+\subsection{Making a stick}
+On Linux:
+\begin{enumerate}
+\item Plug in the stick and run \texttt{lsblk}. Find the stick by its size, for example
+  \texttt{sdb}. \textbf{Check twice}: the wrong name erases your own disk.
+\item Write the image (with your stick's name instead of \texttt{sdX}):
+\begin{screen}
+\begin{code}
+sudo dd if=mothlisp.img of=/dev/sdX bs=1M conv=fsync status=progress
+\end{code}
+\end{screen}
+\item Plug the stick into the old PC, switch it on and open its boot menu (usually
+  \key{F12}; sometimes \key{F9}, \key{F10} or \key{Esc}). Choose the USB drive.
+\end{enumerate}
+On Windows, tools like Rufus (in ``DD image'' mode) or balenaEtcher write the image too.
+
+\begin{note}[If the stick isn't in the plugged-in list]
+If \texttt{lsblk} doesn't show the stick, don't run \texttt{dd}: with no device of that name,
+\texttt{dd} creates a file in \texttt{/dev} instead and fills it up. Delete it with
+\texttt{sudo rm /dev/sdX}, plug the stick in, and check \texttt{lsblk} again.
+\end{note}
+
+\subsection{The home menu}
+MOTHLISP boots to the home menu (the picture on the cover).
+\begin{center}
+\begin{tabular}{>{\ttfamily}l l}
+\toprule
+f & \textbf{Files}: your notes and programs \\
+w & \textbf{Workbench}: the Lisp prompt \\
+m & \textbf{Math}: the algebra system \\
+j k, Enter & choose and open \\
+F2 & switch the keyboard between Latin American (LA) and US \\
+\bottomrule
+\end{tabular}
+\end{center}
+A fresh stick already has guides on it. Open \textbf{Files} and start with
+\texttt{1-start-here.txt}.
+
+\subsection{Keyboard}
+MOTHLISP knows two layouts, Latin American Spanish and US. \key{F2} switches between
+them anywhere; the title bar shows \texttt{LA} or \texttt{US}, and the choice is kept on the
+stick. In Latin American mode every symbol prints what its key says, including
+\key{AltGr}+\key{Q} for \texttt{@}. The screen shows plain ASCII only, so \texttt{ñ}, \texttt{¿},
+\texttt{¡} and the accent keys type nothing.
+
+\subsection{Restarting}
+\key{Ctrl}+\key{Alt}+\key{Del} restarts. Holding the power button switches off. Saved files
+and definitions are never lost; only what you haven't saved is.
+
+% ---------------------------------------------------------------- 3
+\section{Files and the editor}
+
+\shot[0.7]{files}
+
+The stick holds up to 128 files, 4 MB in all. Names have up to 31 letters, digits and
+\texttt{.~\_~-~+}, and case doesn't matter. \texttt{.lisp} files are programs; anything
+else (\texttt{.txt}, \ldots) is text.
+
+\begin{center}
+\begin{tabular}{>{\ttfamily}l l}
+\toprule
+j k & choose a file (\texttt{gg}/\texttt{G}: top, bottom) \\
+Enter, l & open it \\
+n & new file (asks for the name) \\
+r & rename \\
+dd & delete (asks first) \\
+F5 & run a \texttt{.lisp} program without opening it \\
+q & back to the menu \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Saving is crash-safe: new contents go to free space first, and only then does the
+directory (kept twice, with checksums) switch over. If the power fails half way, the file
+keeps its old contents.
+
+\subsection{Editing, the vim way}
+The editor starts in \textbf{normal mode} (a blue \texttt{NORMAL} badge): keys move and
+edit. \key{i} starts \textbf{writing} (green \texttt{INSERT}); \key{Esc} goes back.
+Arrows, Home/End and PgUp/PgDn work too.
+
+\shot[0.8]{editor}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\ttfamily}l L}
+\toprule
+h j k l & move (\texttt{j}/\texttt{k} follow the wrapped rows on screen) \\
+w b e & next word, previous word, end of word \\
+0 \^{} \$ & start of line, first letter, end of line \\
+gg G 12G & first line, last line, line 12 \\
+Ctrl-D Ctrl-U & half a page down, up (\texttt{Ctrl-F}/\texttt{Ctrl-B}: a whole page) \\
+i a I A o O & write before, after, at line start, at line end, on a new line below, above \\
+x X & delete the letter under, before the cursor \\
+dd dw D & delete the line, the word, the rest of the line \\
+dG dgg yG & delete or copy to the end, or the start, of the file \\
+cc cw C & change the line, the word, the rest of the line \\
+r J & replace one letter; join with the next line \\
+yy p P & copy the line; paste after, before \\
+u & undo (one step; \texttt{u} again redoes) \\
+/word n N & search (ignoring case), next, previous \\
+3dd 5j & a number first repeats the command \\
+\midrule
+:w :q :wq :q! & save, close, save and close, close without saving \\
+:w name & save under another name \\
+:12 & go to line 12 \\
+Ctrl+S & save, in any mode \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Writing code}
+In \texttt{.lisp} files the editor shows line numbers and colours: brackets painted by
+depth, special forms red, numbers purple, comments dim. The bracket matching the one under
+the cursor lights up.
+\begin{itemize}
+\item \key{\%} jumps to the matching bracket, and Enter indents for you.
+\item \key{Ctrl}+\key{E} runs the expression the cursor is in and shows the answer (or
+  the error) in the bottom bar.
+\item \key{F5} saves the file and runs it in the Workbench.
+\end{itemize}
+Every \texttt{.lisp} file is loaded when the Workbench starts, so the functions in them are
+always ready. That's why a program file should only \emph{define} things: anything noisy
+belongs inside a function you call yourself (see \texttt{hello.lisp}).
+
+\subsection{Files from another computer}
+\texttt{tools/stick.py} (in the source code) moves files between a Linux computer and the
+stick. It refuses any device that isn't a MOTHLISP stick.
+\begin{screen}
+\begin{code}
+tools/stick.py check game.lisp           # test a program here first
+sudo tools/stick.py ls  /dev/sdX         # list the files
+sudo tools/stick.py put /dev/sdX game.lisp notes.txt
+sudo tools/stick.py get /dev/sdX         # copy everything off the stick
+sudo tools/stick.py rm  /dev/sdX old.txt
+\end{code}
+\end{screen}
+
+% ---------------------------------------------------------------- 4
+\section{The Workbench}
+
+\shot[0.8]{workbench}
+
+The Workbench is the Lisp prompt. Type an expression and press Enter: the answer comes out
+blue, errors red. With brackets still open, Enter starts a new, indented line instead.
+
+\begin{center}
+\begin{tabular}{>{\ttfamily}l l}
+\toprule
+Up Down & earlier lines \\
+Left Right Home End & move in the line (Backspace, Del edit) \\
+Tab & complete a name; with several choices it lists them \\
+PgUp PgDn & scroll back through the last 1000 lines \\
+Esc & clear the line \quad (\texttt{Ctrl+L}: clear the screen) \\
+Esc while running & stop the program \\
+F1 & home menu \\
+F3 & switch to Math \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\texttt{(SAVE)} keeps every function you defined in the file
+\texttt{saved.lisp}, loaded at every start. \texttt{(DEFINED)} lists them, \texttt{(DIR)} lists the files,
+\texttt{(LOAD 'name.lisp)} runs a file, \texttt{(EDIT 'name.lisp)} opens one,
+\texttt{(FILES)} and \texttt{(HOME)} open the file list and the menu.
+
+% ---------------------------------------------------------------- 5
+\section{The Lisp language}
+
+Everything is written as \texttt{(function arguments\ldots)}. Capital or small letters
+both work. The guide \texttt{2-lisp.txt} on the stick teaches it step by step; this
+section is the reference.
+
+\begin{screen}
+\begin{code}
+(define square (lambda (x) (* x x)))      => SQUARE
+(square 12)                               => 144
+(map square '(1 2 3))                     => (1 4 9)
+(let ((a 3) (b 4)) (+ (* a a) (* b b)))   => 25
+(define fact (lambda (n) (if (= n 0) 1 (* n (fact (- n 1))))))
+(fact 30)                => 265252859812191058636308480000000
+\end{code}
+\end{screen}
+
+Names are scoped lexically, with closures. A call in tail position (the very last thing a
+function does) doesn't use up stack, so loops are written as functions calling themselves.
+Other recursion goes about 12,000 levels deep before stopping with ``too deep''.
+
+\subsection{Special forms}
+\texttt{QUOTE} (or \texttt{'x}), \texttt{IF}, \texttt{COND}, \texttt{LAMBDA},
+\texttt{DEFINE}, \texttt{LET}, \texttt{PROGN}, \texttt{AND}, \texttt{OR}.
+\texttt{(LAMBDA ARGS \ldots)} takes any number of arguments as one list.
+\texttt{T} is true; \texttt{NIL} is false and the empty list.
+
+\subsection{Numbers}
+Three kinds, mixed sensibly:
+\begin{itemize}
+\item whole numbers of any size: \texttt{(expt 2 200)}, \texttt{(fact 100)};
+\item exact fractions: \texttt{(/ 1 3)} is \texttt{1/3}; \texttt{(+ 1/3 1/6)} is \texttt{1/2};
+\item decimals: \texttt{3.14}, \texttt{1.5e-7}, shown with 15 digits.
+\end{itemize}
+Exact numbers stay exact; anything mixed with a decimal becomes a decimal.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l L}
+\toprule
+Arithmetic & \texttt{+ - * /} (exact), \texttt{QUOTIENT REM MOD GCD ABS MIN MAX} \\
+Comparing & \texttt{< > = <= >=} (any number of arguments), \texttt{EQ EQUAL ZEROP} \\
+Rounding & \texttt{FLOOR CEILING ROUND TRUNCATE}; \texttt{NUMERATOR DENOMINATOR} \\
+Powers, roots & \texttt{EXPT SQRT ISQRT EXP LOG}; \texttt{(LOG x b)} in base b \\
+Trigonometry & \texttt{SIN COS TAN ATAN} (\texttt{(ATAN y x)}), \texttt{PI} \\
+Converting & \texttt{FLOAT RATIONAL}; \texttt{INTEGERP RATIONALP FLOATP NUMBERP} \\
+Bits & \texttt{LOGAND LOGIOR LOGXOR ASH}; hex as \texttt{\#xB8000} \\
+Random & \texttt{(RANDOM n)}: 0 to n-1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Lists and everything else}
+\begin{center}
+\begin{tabularx}{\linewidth}{l L}
+\toprule
+Lists & \texttt{CAR CDR CONS LIST ATOM NULL CADR LENGTH APPEND REVERSE MAP NTH} \\
+Symbols & \texttt{SYMBOLP BOUNDP} \\
+Printing & \texttt{PRINT} (with a new line), \texttt{PRINC} (without), \texttt{EMIT} (a character code) \\
+Keyboard & \texttt{KEY} (wait for a key, give its code), \texttt{KEYP} (is one waiting?) \\
+Evaluating & \texttt{EVAL APPLY}, \texttt{(ERROR 'what x)} \\
+System & \texttt{SAVE LOAD DIR FILES EDIT HOME DEFINED ROOM MATH} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The machine}
+Nothing stands between the Lisp and the hardware.
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\ttfamily}l L}
+\toprule
+(BEEP hz), (HUSH) & start and stop a note on the PC speaker \\
+(WAIT ticks) & wait; 18 ticks are about a second \\
+(TICKS) & the clock: 18.2 ticks a second since midnight \\
+(GRAPHICS), (TEXT) & 320×200 pictures with 256 colours; back to text \\
+(PIXEL x y c) & one dot \\
+(LINE x0 y0 x1 y1 c) & a line \\
+(RECT x y w h c) & a filled box \\
+(GPRINT x y value c) & write a value on the picture \\
+(PEEK a), (POKE a b) & read, write one byte of memory \\
+(IN p), (OUT p b) & read, write an I/O port \\
+(MODE n) & set a BIOS video mode \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{screen}
+\begin{code}
+(progn (beep 440) (wait 18) (hush))          ; one second of the note A
+(poke #xB8000 65) (poke #xB8001 #x4F)        ; a red-on-white A, top left
+(define dots (lambda (n)
+  (if (> n 0) (progn (pixel (random 320) (random 200) (random 256))
+                     (dots (- n 1)))
+      'done)))
+(progn (graphics) (dots 5000) (key) (text))  ; a light show
+\end{code}
+\end{screen}
+
+\shot[0.5]{piano}
+\vspace{-0.6em}
+\begin{center}\small\color{dim}\texttt{piano.lisp}: keys \texttt{a s d f g h j k} play
+a scale and paint it.\end{center}
+
+\texttt{POKE} and \texttt{OUT} can write anywhere, including over MOTHLISP itself. Crashing
+the machine is part of the fun: restart, and everything saved comes back.
+
+% ---------------------------------------------------------------- 6
+\section{Math}
+
+\shot[0.8]{math}
+
+Press \key{m} on the home menu, or \key{F3} in the Workbench. Type maths the usual way and
+end it with \texttt{;} to see the answer, or \texttt{\$} to keep it quiet. Answers are
+numbered \texttt{(\%o1)}, \texttt{(\%o2)}\ldots; \texttt{\%} is the last one and
+\texttt{\%o3} an earlier one. The guides \texttt{3-math.txt} and \texttt{4-projects.txt}
+on the stick go through everything with real answers.
+
+\subsection{Exact answers}
+MOTHLISP keeps answers exact and tidy: like terms are added, powers combined, roots
+simplified. Decimals come only when you ask, with \texttt{float(e)} or \texttt{e, numer}.
+
+\begin{screen}
+\begin{code}
+(%i1) sqrt(8);                 (%o1) 2*sqrt(2)
+(%i2) 1/3 + 1/6;               (%o2) 1/2
+(%i3) sin(%pi/6);              (%o3) 1/2
+(%i4) %e^(%i*%pi);             (%o4) -1
+(%i5) float(%pi);              (%o5) 3.14159265358979
+\end{code}
+\end{screen}
+The constants are \texttt{\%pi}, \texttt{\%e} and \texttt{\%i}. Functions:
+\texttt{sqrt exp log sin cos tan sec csc cot asin acos atan sinh cosh tanh abs floor round},
+and \texttt{n!}.
+
+\subsection{Names}
+\begin{screen}
+\begin{code}
+(%i1) a : 5$                       a gets the value 5
+(%i2) f(x) := x^2 + 1$             a function
+(%i3) f(a);                        (%o3) 26
+(%i4) x^2 + y, x = 3;              (%o4) y + 9
+(%i5) kill(a);                     forget a (kill(all): everything)
+\end{code}
+\end{screen}
+
+\subsection{Commands}
+\begin{center}
+\begin{tabularx}{\linewidth}{>{\ttfamily\raggedright}p{6.2cm} L}
+\toprule
+expand(e) & multiply out \\
+factor(e) & factors (numbers, one variable, \texttt{x\^{}2 - y\^{}2}-style two variable) \\
+ratsimp(e) & one fraction, cancelled \\
+partfrac(e, x) & partial fractions \\
+trigsimp(e) & use $\sin^2 + \cos^2 = 1$ \\
+subst(new, old, e) & replace \\
+\midrule
+diff(e, x), diff(e, x, n) & derivative, n-th derivative \\
+integrate(e, x) & antiderivative \\
+integrate(e, x, a, b) & definite integral (\texttt{inf}, \texttt{minf} allowed) \\
+limit(e, x, a) & limit (\texttt{a} may be \texttt{inf}, \texttt{minf}) \\
+taylor(e, x, a, n) & Taylor polynomial of degree n around a \\
+sum(e, k, a, b) & sum for k from a to b \\
+\midrule
+solve(eq, x) & equations: exact for degree 1, 2, and polynomials that factor;
+  decimals otherwise; \texttt{\%e\^{}x = 5} style too \\
+solve([eqs], [vars]) & linear systems \\
+find\_root(eq, x, a, b) & a solution between a and b, as a decimal \\
+quad(e, x, a, b) & an integral as a decimal \\
+\midrule
+plot2d(e, [x, a, b]) & a graph; any key returns \\
+plot2d([e1, e2], [x, a, b], [y, lo, hi]) & several curves, fixed height \\
+\midrule
+float(e), num(e), denom(e) & decimal; numerator; denominator \\
+lhs(eq), rhs(eq) & the sides of an equation \\
+coeff(p, x, n), hipow(p, x) & a coefficient; the degree \\
+divide(p, q, x), gcd(p, q) & quotient and remainder; common factor \\
+primep(n) & is n prime? \\
+lisp() & back to the Workbench \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Calculus and solving, by example}
+\begin{screen}
+\begin{code}
+diff(x^2*sin(x), x);         2*x*sin(x) + x^2*cos(x)
+integrate(x*sin(x), x);      sin(x) - x*cos(x)
+integrate(1/(x^2 - 1), x);   log(x - 1)/2 - log(x + 1)/2
+integrate(%e^(-x), x, 0, inf);       1
+limit(sin(x)/x, x, 0);       1
+taylor(sin(x), x, 0, 5);     x^5/120 - x^3/6 + x
+solve(x^2 + x - 1 = 0, x);   [x = (-sqrt(5) - 1)/2, x = (sqrt(5) - 1)/2]
+solve([x + y = 10, x - y = 2], [x, y]);    [[x = 6, y = 4]]
+factor(x^4 + 4);             (x^2 - 2*x + 2)*(x^2 + 2*x + 2)
+\end{code}
+\end{screen}
+What MOTHLISP can't do it gives back unchanged, as Maxima does:
+\texttt{integrate(sin(x\^{}2), x)} stays as it is, and \texttt{quad} finds its value instead.
+
+\subsection{Graphs}
+\shot[0.6]{plot}
+\begin{screen}
+\begin{code}
+f(x) := x^3 - 3*x$
+plot2d([f(x), diff(f(x), x), sin(3*x)], [x, -2.5, 2.5])$
+\end{code}
+\end{screen}
+Each curve gets its own colour and label. The height fits the curves by itself; give a
+third list like \texttt{[y, -4, 4]} for curves that shoot off, like \texttt{tan(x)}.
+
+% ---------------------------------------------------------------- 7
+\section{How it works}
+
+\begin{itemize}
+\item \textbf{Booting.} \texttt{boot.S} is the 512-byte boot sector: the BIOS loads it,
+  and it loads the kernel from the next sectors. \texttt{entry.S} unlocks memory above
+  1~MB and switches the CPU to 32-bit protected mode.
+\item \textbf{The BIOS does the driving.} Keyboard, screen modes, disk and clock all go
+  through the BIOS, so MOTHLISP works with whatever USB and keyboard hardware the BIOS
+  supports. For each BIOS call the CPU drops back to 16-bit real mode and returns.
+\item \textbf{The Lisp} (\texttt{lisp.c}) is a plain C interpreter with a mark-and-sweep
+  garbage collector over a 512K-cell heap. Big numbers and decimals are in \texttt{num.c},
+  using the x87 floating-point unit.
+\item \textbf{The algebra} is \texttt{cas.lisp}, about 1,300 lines of MOTHLISP Lisp
+  built into the kernel; \texttt{infix.c} reads and prints the maths notation. The
+  simplifier follows Joel Cohen's \emph{Computer Algebra and Symbolic Computation}.
+\item \textbf{The screen} is text mode, drawn straight into video memory with the
+  PC's built-in box characters, in a reprogrammed Gruvbox palette.
+\item \textbf{The file system} (\texttt{fs.c}) keeps its directory twice, with
+  sequence numbers and checksums, and writes new data before switching over, so a power
+  cut never leaves a half-written file. A test program runs it through thousands of random
+  operations with simulated power cuts.
+\item \textbf{The same code runs on Linux} (\texttt{host.c}), which is how the tests run
+  and how the guides get their answers.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{l l}
+\toprule
+Sector 0 & boot sector \\
+Sectors 1--255 & the kernel (up to 127 KB) \\
+Sector 256 & settings (keyboard layout) \\
+Sectors 264--311 & file system directory, two copies \\
+Sectors 312 onwards & file data, 4 KB blocks \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ---------------------------------------------------------------- 8
+\section{Limits and troubleshooting}
+
+\begin{itemize}
+\item \textbf{The stick isn't in the boot menu:} look in the BIOS setup (usually
+  \key{F2} or \key{Del} at power on) for ``USB boot'', ``Legacy'' or ``CSM''.
+\item \textbf{A blank screen or a red crash screen at boot:} the PC's BIOS doesn't like
+  something. The red screen names the problem; please report it with the PC's model.
+\item \textbf{Keys type the wrong symbols:} \key{F2} switches between LA and US.
+  \texttt{(KEYTEST)} in the Workbench shows what the BIOS sends for each key.
+\item \textbf{A program never ends:} \key{Esc} stops it.
+\item \textbf{Typing ahead:} the BIOS keeps only 15 keys, so keys typed during a long
+  computation can get lost.
+\item \textbf{Memory:} 512K cells of Lisp heap; \texttt{(ROOM)} shows what's free.
+\item \textbf{Not there yet:} strings; matrices; complex arithmetic beyond powers of
+  \texttt{\%i}; integrals like $\int e^x \sin x\,dx$; factoring with three or more
+  variables beyond common factors.
+\end{itemize}
+
+\vfill
+\begin{center}\color{dim}\small
+MOTHLISP OS is free software under the MIT license.\\
+Thanks to SectorLISP (Justine Tunney and contributors) for the spark,
+Maxima for the commands, and Gruvbox for the colours.
+\end{center}
+
+\end{document}

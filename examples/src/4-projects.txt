@@ -1,0 +1,132 @@
+SMALL MATHS PROJECTS
+====================
+
+Each project is a few lines in Math mode that build on each other.
+Type them in order. Start each project with kill(all)$ so old names
+don't get in the way.
+
+
+PROJECT 1: STUDY A CURVE
+------------------------
+Where does f(x) = x^3 - 3x go up, go down, cross zero?
+
+math> kill(all)$
+math> f(x) := x^3 - 3*x$
+math> factor(f(x));
+math> solve(f(x) = 0, x);
+
+It crosses zero at those three places. Where is it flat (the hills
+and valleys)? Where the derivative is zero:
+
+math> diff(f(x), x);
+math> solve(diff(f(x), x) = 0, x);
+math> f(-1);
+math> f(1);
+
+So there's a hill at (-1, 2) and a valley at (1, -2). The second
+derivative tells which is which (negative = hill):
+
+math> diff(f(x), x, 2);
+
+Now look at it, with its derivative:
+
+show> plot2d([f(x), diff(f(x), x)], [x, -2.5, 2.5])$
+
+
+PROJECT 2: THE TANGENT LINE
+---------------------------
+The straight line that touches y = x^2 at x = 3:
+
+math> kill(all)$
+math> f(x) := x^2$
+math> m : subst(3, x, diff(f(x), x));
+math> tangent : f(3) + m*(x - 3);
+math> expand(tangent);
+
+show> plot2d([f(x), expand(tangent)], [x, 0, 6])$
+
+
+PROJECT 3: AREA BETWEEN TWO CURVES
+----------------------------------
+How much space is between y = x and y = x^2?
+
+math> kill(all)$
+math> solve(x = x^2, x);
+
+They meet at 0 and 1. In between, x is on top:
+
+math> integrate(x - x^2, x, 0, 1);
+
+show> plot2d([x, x^2], [x, -0.2, 1.2])$
+
+
+PROJECT 4: HOW GOOD IS A TAYLOR POLYNOMIAL?
+-------------------------------------------
+math> kill(all)$
+math> p : taylor(sin(x), x, 0, 5);
+math> subst(1.0, x, p);
+math> sin(1.0);
+
+Close! Further from 0 it gets worse:
+
+math> subst(3.0, x, p);
+math> sin(3.0);
+
+show> plot2d([sin(x), p], [x, -5, 5], [y, -2, 2])$
+
+
+PROJECT 5: A FALLING BALL
+-------------------------
+Height h(t) = 20 + 15t - 4.9t^2 (metres, seconds). Use exact 49/10.
+
+math> kill(all)$
+math> h(t) := 20 + 15*t - 49/10*t^2$
+math> v : diff(h(t), t);
+math> top : solve(v = 0, t);
+math> h(75/49);
+math> float(%);
+math> solve(h(t) = 0, t);
+math> float(%);
+
+It peaks after 75/49 s (about 1.5 s) at about 31.5 m, and lands after
+about 4.1 s (the negative time is before the throw).
+
+show> plot2d(h(t), [t, 0, 4.2])$
+
+
+PROJECT 6: THE SUM OF THE FIRST N SQUARES
+-----------------------------------------
+Try a few, guess a pattern, then check it.
+
+math> kill(all)$
+math> sum(k^2, k, 1, 10);
+math> sum(k^2, k, 1, 100);
+math> s(n) := n*(n + 1)*(2*n + 1)/6$
+math> s(10);
+math> s(100);
+math> expand(s(n + 1) - s(n));
+
+That last answer is (n + 1)^2: adding the next square moves s(n) to
+s(n + 1), which proves the formula works for every n.
+
+
+PROJECT 7: A SYSTEM FROM A STORY
+--------------------------------
+Two notebooks and three pens cost 13. One notebook and four pens cost 9.
+
+math> kill(all)$
+math> solve([2*b + 3*p = 13, b + 4*p = 9], [b, p]);
+
+
+PROJECT 8: COMPOUND INTEREST AND e
+----------------------------------
+1 euro at 100% a year, paid n times a year, gives (1 + 1/n)^n.
+
+math> kill(all)$
+math> float((1 + 1/12)^12);
+math> float((1 + 1/365)^365);
+math> limit((1 + 1/n)^n, n, inf);
+math> float(%e);
+
+The limit is the number %e. That limit has no exact rule in MOTHLISP,
+so it estimates it with numbers: the last digits are a little off.

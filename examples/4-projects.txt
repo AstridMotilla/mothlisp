@@ -1,0 +1,165 @@
+SMALL MATHS PROJECTS
+====================
+
+Each project is a few lines in Math mode that build on each other.
+Type them in order. Start each project with kill(all)$ so old names
+don't get in the way.
+
+
+PROJECT 1: STUDY A CURVE
+------------------------
+Where does f(x) = x^3 - 3x go up, go down, cross zero?
+
+   kill(all)$
+   f(x) := x^3 - 3*x$
+   factor(f(x));
+        x*(x^2 - 3)
+   solve(f(x) = 0, x);
+        [x = -sqrt(3), x = 0, x = sqrt(3)]
+
+It crosses zero at those three places. Where is it flat (the hills
+and valleys)? Where the derivative is zero:
+
+   diff(f(x), x);
+        3*x^2 - 3
+   solve(diff(f(x), x) = 0, x);
+        [x = -1, x = 1]
+   f(-1);
+        2
+   f(1);
+        -2
+
+So there's a hill at (-1, 2) and a valley at (1, -2). The second
+derivative tells which is which (negative = hill):
+
+   diff(f(x), x, 2);
+        6*x
+
+Now look at it, with its derivative:
+
+   plot2d([f(x), diff(f(x), x)], [x, -2.5, 2.5])$
+
+
+PROJECT 2: THE TANGENT LINE
+---------------------------
+The straight line that touches y = x^2 at x = 3:
+
+   kill(all)$
+   f(x) := x^2$
+   m : subst(3, x, diff(f(x), x));
+        6
+   tangent : f(3) + m*(x - 3);
+        6*x - 9
+   expand(tangent);
+        6*x - 9
+
+   plot2d([f(x), expand(tangent)], [x, 0, 6])$
+
+
+PROJECT 3: AREA BETWEEN TWO CURVES
+----------------------------------
+How much space is between y = x and y = x^2?
+
+   kill(all)$
+   solve(x = x^2, x);
+        [x = 0, x = 1]
+
+They meet at 0 and 1. In between, x is on top:
+
+   integrate(x - x^2, x, 0, 1);
+        1/6
+
+   plot2d([x, x^2], [x, -0.2, 1.2])$
+
+
+PROJECT 4: HOW GOOD IS A TAYLOR POLYNOMIAL?
+-------------------------------------------
+   kill(all)$
+   p : taylor(sin(x), x, 0, 5);
+        x^5/120 - x^3/6 + x
+   subst(1.0, x, p);
+        0.841666666666667
+   sin(1.0);
+        0.841470984807897
+
+Close! Further from 0 it gets worse:
+
+   subst(3.0, x, p);
+        0.525
+   sin(3.0);
+        0.141120008059867
+
+   plot2d([sin(x), p], [x, -5, 5], [y, -2, 2])$
+
+
+PROJECT 5: A FALLING BALL
+-------------------------
+Height h(t) = 20 + 15t - 4.9t^2 (metres, seconds). Use exact 49/10.
+
+   kill(all)$
+   h(t) := 20 + 15*t - 49/10*t^2$
+   v : diff(h(t), t);
+        15 - 49*t/5
+   top : solve(v = 0, t);
+        [t = 75/49]
+   h(75/49);
+        3085/98
+   float(%);
+        31.4795918367347
+   solve(h(t) = 0, t);
+        [t = (75 - 5*sqrt(617))/49, t = (5*sqrt(617) + 75)/49]
+   float(%);
+        [t = -1.00402905068862, t = 4.06525354048453]
+
+It peaks after 75/49 s (about 1.5 s) at about 31.5 m, and lands after
+about 4.1 s (the negative time is before the throw).
+
+   plot2d(h(t), [t, 0, 4.2])$
+
+
+PROJECT 6: THE SUM OF THE FIRST N SQUARES
+-----------------------------------------
+Try a few, guess a pattern, then check it.
+
+   kill(all)$
+   sum(k^2, k, 1, 10);
+        385
+   sum(k^2, k, 1, 100);
+        338350
+   s(n) := n*(n + 1)*(2*n + 1)/6$
+   s(10);
+        385
+   s(100);
+        338350
+   expand(s(n + 1) - s(n));
+        n^2 + 2*n + 1
+
+That last answer is (n + 1)^2: adding the next square moves s(n) to
+s(n + 1), which proves the formula works for every n.
+
+
+PROJECT 7: A SYSTEM FROM A STORY
+--------------------------------
+Two notebooks and three pens cost 13. One notebook and four pens cost 9.
+
+   kill(all)$
+   solve([2*b + 3*p = 13, b + 4*p = 9], [b, p]);
+        [[b = 5, p = 1]]
+
+
+PROJECT 8: COMPOUND INTEREST AND e
+----------------------------------
+1 euro at 100% a year, paid n times a year, gives (1 + 1/n)^n.
+
+   kill(all)$
+   float((1 + 1/12)^12);
+        2.61303529022468
+   float((1 + 1/365)^365);
+        2.71456748202187
+   limit((1 + 1/n)^n, n, inf);
+        2.71828183024723
+   float(%e);
+        2.71828182845905
+
+The limit is the number %e. That limit has no exact rule in MOTHLISP,
+so it estimates it with numbers: the last digits are a little off.

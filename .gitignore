@@ -1,0 +1,7 @@
+build/
+host-disk.img
+*.img
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc

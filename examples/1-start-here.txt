@@ -1,0 +1,91 @@
+START HERE: a tour of MOTHLISP OS
+=================================
+
+You are reading this in the editor. Move with j and k (or the arrows),
+Ctrl-D and Ctrl-U jump half a page. Leave with :q
+
+The other example files:
+  2-lisp.txt      the Lisp language, step by step
+  3-math.txt      the Math mode: algebra, calculus, solving, graphs
+  4-projects.txt  small maths projects that combine everything
+  piano.lisp      a program: a piano that draws while it plays
+  hello.lisp      a tiny program to try Ctrl+E and F5 on
+
+Every answer in these files is what MOTHLISP really prints. Type the
+lines yourself and compare: that is the fastest way to learn.
+
+
+THE HOME MENU
+-------------
+  f   Files: your files (this one included)
+  w   Workbench: the Lisp prompt
+  m   Math: the algebra system
+  F2  switch keyboard between Latin American (LA) and US
+  j/k move, Enter opens
+
+Ctrl+Alt+Del restarts the computer. Nothing saved is ever lost.
+
+
+FILES
+-----
+  j/k        choose a file
+  Enter, l   open it in the editor
+  n          new file (give it a name like notes.txt or game.lisp)
+  r          rename
+  dd         delete (it asks first)
+  F5         run a .lisp program without opening it
+  q          back to the menu
+
+Every .lisp file is loaded when the Workbench starts, so the functions
+in it are ready to use. .txt files are just text.
+
+
+THE EDITOR (it works like vim)
+------------------------------
+It starts in NORMAL mode (blue badge, bottom left): keys move and edit.
+Press i to write (INSERT, green badge). Esc goes back to NORMAL.
+
+Moving:   h j k l   w b e (words)   0 $ (line start/end)
+          gg G (top/bottom)   12G (line 12)   Ctrl-D Ctrl-U (half page)
+Editing:  x (delete letter)   dd (delete line)   dw (delete word)
+          yy (copy line)   p (paste)   u (undo, u again redoes)
+          cw (change word)   J (join lines)   3dd (three lines)
+Search:   /word then Enter, n next, N previous
+Saving:   :w save   :wq save and close   :q! close without saving
+          Ctrl+S saves in any mode
+
+In a .lisp file you also get colours, line numbers, and:
+  %        jump to the matching bracket
+  Ctrl+E   run the expression under the cursor, answer shown below
+  F5       save and run the whole file in the Workbench
+
+Try it: open hello.lisp, put the cursor on a line, press Ctrl+E.
+
+
+THE WORKBENCH (Lisp)
+--------------------
+Type an expression and press Enter. With brackets still open, Enter
+starts a new line instead.
+  Up/Down        earlier lines
+  Left/Right     move in the line to fix a typo
+  Tab            complete a name (lists the choices if several)
+  PgUp/PgDn      scroll back
+  Esc            clear the line          Ctrl+L  clear the screen
+  F1             home menu               F3      switch to Math
+  ESC while a program runs stops it.
+  (SAVE)         keep your definitions (they load at every start)
+
+
+MATH
+----
+Type maths and end it with ; to see the answer, or $ to hide it.
+  F3   back to Lisp        Up/Down, Tab, PgUp, Ctrl+L work as above
+See 3-math.txt.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+  A red ERROR line is just a message: fix the line and try again.
+  A program that never ends: press ESC.
+  A plot or graphics screen: press any key to come back.
+  Keyboard symbols wrong: F2 switches LA / US.

@@ -1,0 +1,405 @@
+MATH, STEP BY STEP
+==================
+
+Open Math (m on the home menu, or F3 in the Workbench) and type each
+indented line. The line under it is the answer MOTHLISP gives.
+
+End a line with ; to see the answer, or with $ to keep it quiet.
+Answers are exact: MOTHLISP only gives decimals when you ask.
+
+
+1. ARITHMETIC
+-------------
+   1/3 + 1/6;
+        1/2
+   2^100;
+        1267650600228229401496703205376
+   30!;
+        265252859812191058636308480000000
+   7/14;
+        1/2
+   sqrt(8);
+        2*sqrt(2)
+   sqrt(12)*sqrt(3);
+        6
+   sqrt(-4);
+        2*%i
+   float(sqrt(2));
+        1.41421356237309
+   2/3, numer;
+        0.666666666666667
+
+", numer" after an expression is a short way to say float(...).
+
+The constants have a % in front: %pi, %e (2.718...) and %i (the
+square root of -1).
+
+   float(%pi);
+        3.14159265358979
+   sin(%pi/6);
+        1/2
+   cos(%pi);
+        -1
+   tan(%pi/4);
+        1
+   %e^(%i*%pi);
+        -1
+   log(%e^5);
+        5
+   sin(1.0);
+        0.841470984807897
+
+
+2. NAMES AND YOUR OWN FUNCTIONS
+-------------------------------
+"a : 5" gives a a value. "f(x) := ..." defines a function.
+
+   a : 5;
+        5
+   a^2 + 1;
+        26
+   f(x) := x^2 + 1;
+        f(x) := x^2 + 1
+   f(3);
+        10
+   f(a);
+        26
+   f(y + 1);
+        (y + 1)^2 + 1
+   g(x, y) := x*y + 1$
+   g(2, 10);
+        21
+
+% is the last answer, %o5 the answer numbered (%o5).
+
+   10 * %;
+        210
+   kill(a);
+        done
+   a + 1;
+        a + 1
+
+kill(a) forgets a. kill(all) forgets every name.
+
+"expression, x = value" puts a value in just for that line:
+
+   x^2 + y, x = 3;
+        y + 9
+   x^2 + y, x = 3, y = 1;
+        10
+
+
+3. ALGEBRA
+----------
+MOTHLISP tidies up automatically: like terms are added, powers combined.
+
+   x + x + 2*x;
+        4*x
+   x * x^2;
+        x^3
+   (x + 1)*(x + 1);
+        (x + 1)^2
+   2*x - 2*x;
+        0
+
+expand multiplies everything out:
+
+   expand((x + 1)^3);
+        x^3 + 3*x^2 + 3*x + 1
+   expand((a + b)*(a - b));
+        a^2 - b^2
+   expand((x - 1)*(x^2 + x + 1));
+        x^3 - 1
+
+factor goes the other way:
+
+   factor(x^2 - 5*x + 6);
+        (x - 3)*(x - 2)
+   factor(x^4 - 1);
+        (x - 1)*(x + 1)*(x^2 + 1)
+   factor(6*x^2 + 7*x + 2);
+        (2*x + 1)*(3*x + 2)
+   factor(x^2 - y^2);
+        (y + x)*(x - y)
+   factor(x^3 + 3*x^2*y + 3*x*y^2 + y^3);
+        (y + x)^3
+   factor(360);
+        2^3*3^2*5
+
+ratsimp makes one fraction and cancels what it can:
+
+   ratsimp(1/x + 1/(x + 1));
+        (2*x + 1)/(x^2 + x)
+   ratsimp((x^2 - 1)/(x - 1));
+        x + 1
+   ratsimp(x/(x^2 + x));
+        1/(x + 1)
+
+partfrac splits a fraction into simple pieces (the reverse):
+
+   partfrac(1/(x^2 - 1), x);
+        1/(2*(x - 1)) - 1/(2*(x + 1))
+
+trigsimp knows sin^2 + cos^2 = 1:
+
+   trigsimp(sin(x)^2 + cos(x)^2);
+        1
+   trigsimp(1 - sin(x)^2);
+        cos(x)^2
+
+subst puts one thing in place of another:
+
+   subst(2, x, x^2 + x);
+        6
+   subst(y + 1, x, x^2);
+        (y + 1)^2
+   expand(%);
+        y^2 + 2*y + 1
+
+
+4. DERIVATIVES
+--------------
+diff(expression, variable):
+
+   diff(x^3, x);
+        3*x^2
+   diff(x^3 + 5*x^2 - x + 7, x);
+        3*x^2 + 10*x - 1
+   diff(sin(x), x);
+        cos(x)
+   diff(x^2*sin(x), x);
+        2*x*sin(x) + x^2*cos(x)
+   diff(%e^(2*x), x);
+        2*%e^(2*x)
+   diff(log(x), x);
+        1/x
+   diff(sqrt(x), x);
+        1/(2*sqrt(x))
+   diff(atan(x), x);
+        1/(x^2 + 1)
+   diff(sin(x^2), x);
+        2*x*cos(x^2)
+   diff(x^x, x);
+        x^x*(log(x) + 1)
+   diff(x^2*y^3, y);
+        3*x^2*y^2
+
+A third input asks for the second, third... derivative:
+
+   diff(x^4, x, 2);
+        12*x^2
+   diff(sin(x), x, 4);
+        sin(x)
+
+
+5. INTEGRALS
+------------
+integrate(expression, variable) is the antiderivative (add your own +C):
+
+   integrate(x^2, x);
+        x^3/3
+   integrate(3*x^2 + 2*x + 1, x);
+        x^3 + x^2 + x
+   integrate(sin(x), x);
+        -cos(x)
+   integrate(1/x, x);
+        log(x)
+   integrate(%e^(3*x), x);
+        %e^(3*x)/3
+   integrate(x*%e^x, x);
+        %e^x*x - %e^x
+   integrate(x*sin(x), x);
+        sin(x) - x*cos(x)
+   integrate(log(x), x);
+        x*log(x) - x
+   integrate(1/(x^2 + 1), x);
+        atan(x)
+   integrate(1/(x^2 - 1), x);
+        log(x - 1)/2 - log(x + 1)/2
+   integrate(x/(x^2 + 1), x);
+        log(x^2 + 1)/2
+   integrate(x*%e^(x^2), x);
+        %e^(x^2)/2
+   integrate(cos(x)^2, x);
+        sin(2*x)/4 + x/2
+   integrate(sqrt(x), x);
+        2*x^(3/2)/3
+   integrate(1/sqrt(1 - x^2), x);
+        asin(x)
+
+Check an answer by differentiating it back:
+
+   diff(integrate(x*sin(x), x), x);
+        x*sin(x)
+
+Add two limits for the area under a curve. inf means infinity:
+
+   integrate(x^2, x, 0, 3);
+        9
+   integrate(sin(x), x, 0, %pi);
+        2
+   integrate(1/x, x, 1, %e);
+        1
+   integrate(%e^(-x), x, 0, inf);
+        1
+   integrate(1/(1 + x^2), x, 0, inf);
+        %pi/2
+
+Some integrals have no formula. MOTHLISP gives them back unchanged, and
+quad finds the number instead:
+
+   integrate(sin(x^2), x);
+        integrate(sin(x^2), x)
+   quad(sin(x^2), x, 0, 1);
+        0.310268301720252
+
+
+6. LIMITS, SERIES AND SUMS
+--------------------------
+   limit(sin(x)/x, x, 0);
+        1
+   limit((x^2 - 1)/(x - 1), x, 1);
+        2
+   limit(1/x, x, inf);
+        0
+   limit((2*x^2 + 1)/(x^2 + 3), x, inf);
+        2
+   limit(atan(x), x, inf);
+        %pi/2
+
+taylor(expression, x, around, how many terms) gives the polynomial
+that imitates a function near a point:
+
+   taylor(%e^x, x, 0, 4);
+        x^4/24 + x^3/6 + x^2/2 + x + 1
+   taylor(sin(x), x, 0, 7);
+        -x^7/5040 + x^5/120 - x^3/6 + x
+   taylor(log(1 + x), x, 0, 4);
+        -x^4/4 + x^3/3 - x^2/2 + x
+
+sum(expression, k, from, to):
+
+   sum(k, k, 1, 100);
+        5050
+   sum(k^2, k, 1, 10);
+        385
+   sum(1/2^k, k, 0, 10);
+        2047/1024
+
+
+7. SOLVING EQUATIONS
+--------------------
+solve(equation, variable). The answers come as a list in [ ].
+
+   solve(2*x + 3 = 11, x);
+        [x = 4]
+   solve(x^2 = 9, x);
+        [x = -3, x = 3]
+   solve(x^2 + x - 1 = 0, x);
+        [x = (-sqrt(5) - 1)/2, x = (sqrt(5) - 1)/2]
+   solve(x^2 - 2*x + 1 = 0, x);
+        [x = 1]
+   solve(x^2 + 1 = 0, x);
+        [x = -%i, x = %i]
+   solve(x^3 - 6*x^2 + 11*x - 6 = 0, x);
+        [x = 1, x = 2, x = 3]
+   solve(x^4 - 5*x^2 + 4 = 0, x);
+        [x = -2, x = -1, x = 1, x = 2]
+   solve(a*x + b = c, x);
+        [x = (c - b)/a]
+   solve(%e^x = 5, x);
+        [x = log(5)]
+   solve(sin(x) = 1/2, x);
+        [x = %pi/6]
+
+When there's no exact formula, the real answers come as decimals:
+
+   solve(x^3 - 2 = 0, x);
+        [x = 1.25992104989487]
+   solve(x^5 - x - 1 = 0, x);
+        [x = 1.16730397826142]
+
+Several equations at once (linear ones), with [ ] around both lists:
+
+   solve([x + y = 10, x - y = 2], [x, y]);
+        [[x = 6, y = 4]]
+   solve([2*x + y - z = 1, x - y + 2*z = 3, x + y + z = 6], [x, y, z]);
+        [[x = 3/7, y = 20/7, z = 19/7]]
+
+find_root(equation, x, from, to) hunts for a solution in a range, for
+equations solve can't do:
+
+   find_root(cos(x) = x, x, 0, 1);
+        0.739085133215161
+   find_root(%e^x = 3*x, x, 0, 1);
+        0.619061286735945
+
+Equations are values too: lhs and rhs take the two sides apart.
+
+   eq : x^2 + 1 = 10$
+   lhs(eq);
+        x^2 + 1
+   rhs(eq);
+        10
+   solve(eq, x);
+        [x = -3, x = 3]
+
+
+8. GRAPHS
+---------
+plot2d(expression, [x, from, to]) draws it. Press any key to come back.
+End plot lines with $ (there's no answer to show).
+
+   plot2d(sin(x), [x, -5, 5])$
+   plot2d(x^3 - 3*x, [x, -2.5, 2.5])$
+
+A list draws several curves, each in its own colour:
+
+   plot2d([sin(x), cos(x), sin(x)*cos(x)], [x, -5, 5])$
+   plot2d([x^2, 2*x, 2], [x, -3, 3])$
+
+A third list fixes the height, for curves that shoot off:
+
+   plot2d(tan(x), [x, -5, 5], [y, -4, 4])$
+   plot2d(1/x, [x, -3, 3], [y, -5, 5])$
+
+Your own functions plot too:
+
+   h(x) := %e^(-x^2)$
+   plot2d([h(x), diff(h(x), x)], [x, -3, 3])$
+
+
+9. SMALL USEFUL ONES
+--------------------
+   coeff(3*x^2 + 2*x + 1, x, 2);
+        3
+   hipow(x^5 + x, x);
+        5
+   divide(x^3 - 1, x - 1, x);
+        [x^2 + x + 1, 0]
+   gcd(x^2 - 1, x^2 + 2*x + 1);
+        x + 1
+   gcd(84, 36);
+        12
+   primep(97);
+        true
+   primep(91);
+        false
+   num(x/(x + 1));
+        x
+   denom(x/(x + 1));
+        x + 1
+
+
+10. MISTAKES ARE FINE
+---------------------
+   1/0;
+        ERROR: division by zero
+   log(0);
+        ERROR: log of 0
+   3 +* 4;
+        ERROR: unexpected *
+
+Fix the line (Up brings it back) and try again. F3 goes to Lisp.
+
+Next: 4-projects.txt puts all this to work.

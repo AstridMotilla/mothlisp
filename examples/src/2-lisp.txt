@@ -1,0 +1,209 @@
+LISP, STEP BY STEP
+==================
+
+Open the Workbench (w on the home menu) and type each indented line.
+The line under it is the answer MOTHLISP gives. Capital or small
+letters: both work, MOTHLISP doesn't care.
+
+
+1. EVERYTHING IS (FUNCTION ARGUMENTS...)
+----------------------------------------
+The function comes first, then what it works on, all in brackets.
+
+lisp> (+ 1 2)
+lisp> (* 6 7)
+lisp> (+ 1 2 3 4 5)
+lisp> (- 10 3)
+lisp> (* (+ 1 2) (+ 3 4))
+
+Read the last one inside out: (+ 1 2) is 3, (+ 3 4) is 7, 3 times 7.
+
+
+2. NUMBERS
+----------
+Whole numbers can be as big as you like, fractions stay exact, and a
+number with a dot is a decimal.
+
+lisp> (expt 2 100)
+lisp> (/ 1 3)
+lisp> (+ 1/3 1/6)
+lisp> (/ 10 4)
+lisp> (quotient 10 4)
+lisp> (rem 10 4)
+lisp> (sqrt 16)
+lisp> (sqrt 2)
+lisp> (float 1/3)
+lisp> (* 4 (atan 1.0))
+lisp> (round 7/2)
+lisp> (max 3 9 4)
+lisp> (random 6)
+
+The last one is a random number from 0 to 5: yours will differ.
+
+
+3. GIVING THINGS NAMES
+----------------------
+lisp> (define age 16)
+lisp> (* age 365)
+lisp> (define circle (* 2 pi 10))
+lisp> circle
+
+PI is already defined: the length around a circle of radius 10.
+
+
+4. TRUE, FALSE, AND CHOOSING
+----------------------------
+T means true, NIL means false (and also "nothing", the empty list).
+
+lisp> (< 1 2)
+lisp> (= 3 4)
+lisp> (if (< 1 2) 'yes 'no)
+lisp> (cond ((< age 13) 'child) ((< age 20) 'teen) (t 'adult))
+lisp> (and (> age 10) (< age 20))
+lisp> (not nil)
+
+The ' in 'yes means "this word itself", not the value named yes.
+
+
+5. YOUR OWN FUNCTIONS
+---------------------
+LAMBDA makes a function: (lambda (inputs) what-it-gives-back).
+
+lisp> (define square (lambda (x) (* x x)))
+lisp> (square 12)
+lisp> (define hyp (lambda (a b) (sqrt (+ (square a) (square b)))))
+lisp> (hyp 3 4)
+lisp> (hyp 1 1)
+
+
+6. FUNCTIONS THAT CALL THEMSELVES
+---------------------------------
+To get the factorial of n: if n is 0 the answer is 1, otherwise it is
+n times the factorial of n - 1.
+
+lisp> (define fact (lambda (n) (if (= n 0) 1 (* n (fact (- n 1))))))
+lisp> (fact 5)
+lisp> (fact 30)
+
+This kind of function stops with "too deep" after about 12,000 levels.
+If the call to itself is the very LAST thing it does, there is no
+limit. Carry the answer along in an extra input:
+
+lisp> (define count (lambda (n total) (if (= n 0) total (count (- n 1) (+ total n)))))
+lisp> (count 100000 0)
+
+Here's a famous one, the Fibonacci numbers, done both ways:
+
+lisp> (define fib (lambda (n) (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2))))))
+lisp> (fib 20)
+lisp> (define fib2 (lambda (n a b) (if (= n 0) a (fib2 (- n 1) b (+ a b)))))
+lisp> (fib2 100 0 1)
+
+fib is slow (it repeats work), fib2 is instant even for 100.
+
+
+7. LISTS
+--------
+A list is things in brackets. CAR is the first one, CDR the rest, CONS
+puts one in front.
+
+lisp> (list 1 2 3)
+lisp> '(apple banana cherry)
+lisp> (car '(apple banana cherry))
+lisp> (cdr '(apple banana cherry))
+lisp> (cons 'kiwi '(apple banana))
+lisp> (length '(a b c d))
+lisp> (reverse '(1 2 3))
+lisp> (append '(1 2) '(3 4))
+lisp> (nth 1 '(a b c))
+lisp> (map square '(1 2 3 4))
+lisp> (map (lambda (x) (* 10 x)) '(1 2 3))
+
+The last one uses a function with no name: handy for one-off jobs.
+
+Walking down a list, the classic way:
+
+lisp> (define total (lambda (l) (if (null l) 0 (+ (car l) (total (cdr l))))))
+lisp> (total '(5 10 20))
+lisp> (define evens (lambda (l) (cond ((null l) nil) ((= (rem (car l) 2) 0) (cons (car l) (evens (cdr l)))) (t (evens (cdr l))))))
+lisp> (evens '(1 2 3 4 5 6))
+
+
+8. LET, PROGN AND PRINT
+-----------------------
+LET gives names that only exist inside it. PROGN does several things
+in order and gives back the last one. PRINT shows a value as it goes.
+
+lisp> (let ((a 3) (b 4)) (+ (* a a) (* b b)))
+lisp> (progn (print 'one) (print 'two) 'done)
+lisp> (define countdown (lambda (n) (if (= n 0) 'liftoff (progn (print n) (countdown (- n 1))))))
+lisp> (countdown 3)
+
+
+9. FUNCTIONS THAT MAKE FUNCTIONS
+--------------------------------
+lisp> (define adder (lambda (n) (lambda (x) (+ x n))))
+lisp> (define add5 (adder 5))
+lisp> (add5 10)
+lisp> (map (adder 100) '(1 2 3))
+
+
+10. MISTAKES ARE FINE
+---------------------
+lisp> (car 5)
+lisp> (/ 1 0)
+lisp> (undefined-thing 3)
+
+An ERROR just stops that one line. Fix it with Up and try again.
+
+
+11. SOUND, SCREEN AND TIME (try these on the laptop)
+----------------------------------------------------
+show> (beep 440)
+show> (hush)
+show> (progn (beep 440) (wait 18) (hush))
+
+BEEP starts a note (440 is the A note), HUSH stops it, WAIT 18 waits
+about a second (the clock ticks 18 times a second).
+
+show> (progn (graphics) (pixel 160 100 15) (key) (text))
+
+GRAPHICS switches to a 320 x 200 picture, PIXEL x y colour sets one
+dot, KEY waits for a key, TEXT comes back. Colours are 0 to 255.
+
+show> (progn (graphics) (line 0 0 319 199 4) (rect 100 50 120 100 2) (gprint 110 90 'hello 15) (key) (text))
+
+LINE, RECT (filled box) and GPRINT (writes a value) draw too.
+
+A small light show, using a loop that calls itself last:
+
+show> (define dots (lambda (n) (if (> n 0) (progn (pixel (random 320) (random 200) (random 256)) (dots (- n 1))) 'done)))
+show> (progn (graphics) (dots 5000) (key) (text))
+
+lisp> (ticks)
+
+TICKS is the clock: 18 a second since midnight. Yours will differ.
+
+
+12. KEEPING YOUR WORK
+---------------------
+show> (save)
+
+Writes every function you defined to saved.lisp, loaded at each start.
+(defined) lists them. Bigger programs are nicer in a file: in Files,
+press n, call it something.lisp, write the defines there, and press F5
+to run it. Everything in .lisp files loads at startup.
+
+show> (dir)
+show> (load 'piano.lisp)
+show> (edit 'hello.lisp)
+
+DIR lists the files, LOAD runs one, EDIT opens one in the editor.
+
+
+13. NOW WHAT?
+-------------
+- Open piano.lisp and read it: everything in it is from this file.
+- Change the notes in it, press F5, play with (piano).
+- Try 3-math.txt: the Math mode is written in this same Lisp
+  (the file cas.lisp in the source code).

@@ -1,0 +1,285 @@
+LISP, STEP BY STEP
+==================
+
+Open the Workbench (w on the home menu) and type each indented line.
+The line under it is the answer MOTHLISP gives. Capital or small
+letters: both work, MOTHLISP doesn't care.
+
+
+1. EVERYTHING IS (FUNCTION ARGUMENTS...)
+----------------------------------------
+The function comes first, then what it works on, all in brackets.
+
+   (+ 1 2)
+        MOTHLISP Workbench. (HOME) menu, (FILES) files, (SAVE) keeps definitions,
+        ESC stops a running program.
+        3
+   (* 6 7)
+        42
+   (+ 1 2 3 4 5)
+        15
+   (- 10 3)
+        7
+   (* (+ 1 2) (+ 3 4))
+        21
+
+Read the last one inside out: (+ 1 2) is 3, (+ 3 4) is 7, 3 times 7.
+
+
+2. NUMBERS
+----------
+Whole numbers can be as big as you like, fractions stay exact, and a
+number with a dot is a decimal.
+
+   (expt 2 100)
+        1267650600228229401496703205376
+   (/ 1 3)
+        1/3
+   (+ 1/3 1/6)
+        1/2
+   (/ 10 4)
+        5/2
+   (quotient 10 4)
+        2
+   (rem 10 4)
+        2
+   (sqrt 16)
+        4
+   (sqrt 2)
+        1.4142135623731
+   (float 1/3)
+        0.333333333333333
+   (* 4 (atan 1.0))
+        3.14159265358979
+   (round 7/2)
+        4
+   (max 3 9 4)
+        9
+   (random 6)
+        0
+
+The last one is a random number from 0 to 5: yours will differ.
+
+
+3. GIVING THINGS NAMES
+----------------------
+   (define age 16)
+        AGE
+   (* age 365)
+        5840
+   (define circle (* 2 pi 10))
+        CIRCLE
+   circle
+        62.8318530717958
+
+PI is already defined: the length around a circle of radius 10.
+
+
+4. TRUE, FALSE, AND CHOOSING
+----------------------------
+T means true, NIL means false (and also "nothing", the empty list).
+
+   (< 1 2)
+        T
+   (= 3 4)
+        NIL
+   (if (< 1 2) 'yes 'no)
+        YES
+   (cond ((< age 13) 'child) ((< age 20) 'teen) (t 'adult))
+        TEEN
+   (and (> age 10) (< age 20))
+        T
+   (not nil)
+        T
+
+The ' in 'yes means "this word itself", not the value named yes.
+
+
+5. YOUR OWN FUNCTIONS
+---------------------
+LAMBDA makes a function: (lambda (inputs) what-it-gives-back).
+
+   (define square (lambda (x) (* x x)))
+        SQUARE
+   (square 12)
+        144
+   (define hyp (lambda (a b) (sqrt (+ (square a) (square b)))))
+        HYP
+   (hyp 3 4)
+        5
+   (hyp 1 1)
+        1.4142135623731
+
+
+6. FUNCTIONS THAT CALL THEMSELVES
+---------------------------------
+To get the factorial of n: if n is 0 the answer is 1, otherwise it is
+n times the factorial of n - 1.
+
+   (define fact (lambda (n) (if (= n 0) 1 (* n (fact (- n 1))))))
+        FACT
+   (fact 5)
+        120
+   (fact 30)
+        265252859812191058636308480000000
+
+This kind of function stops with "too deep" after about 12,000 levels.
+If the call to itself is the very LAST thing it does, there is no
+limit. Carry the answer along in an extra input:
+
+   (define count (lambda (n total) (if (= n 0) total (count (- n 1) (+ total n)))))
+        COUNT
+   (count 100000 0)
+        5000050000
+
+Here's a famous one, the Fibonacci numbers, done both ways:
+
+   (define fib (lambda (n) (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2))))))
+        FIB
+   (fib 20)
+        6765
+   (define fib2 (lambda (n a b) (if (= n 0) a (fib2 (- n 1) b (+ a b)))))
+        FIB2
+   (fib2 100 0 1)
+        354224848179261915075
+
+fib is slow (it repeats work), fib2 is instant even for 100.
+
+
+7. LISTS
+--------
+A list is things in brackets. CAR is the first one, CDR the rest, CONS
+puts one in front.
+
+   (list 1 2 3)
+        (1 2 3)
+   '(apple banana cherry)
+        (APPLE BANANA CHERRY)
+   (car '(apple banana cherry))
+        APPLE
+   (cdr '(apple banana cherry))
+        (BANANA CHERRY)
+   (cons 'kiwi '(apple banana))
+        (KIWI APPLE BANANA)
+   (length '(a b c d))
+        4
+   (reverse '(1 2 3))
+        (3 2 1)
+   (append '(1 2) '(3 4))
+        (1 2 3 4)
+   (nth 1 '(a b c))
+        B
+   (map square '(1 2 3 4))
+        (1 4 9 16)
+   (map (lambda (x) (* 10 x)) '(1 2 3))
+        (10 20 30)
+
+The last one uses a function with no name: handy for one-off jobs.
+
+Walking down a list, the classic way:
+
+   (define total (lambda (l) (if (null l) 0 (+ (car l) (total (cdr l))))))
+        TOTAL
+   (total '(5 10 20))
+        35
+   (define evens (lambda (l) (cond ((null l) nil) ((= (rem (car l) 2) 0) (cons (car l) (evens (cdr l)))) (t (evens (cdr l))))))
+        EVENS
+   (evens '(1 2 3 4 5 6))
+        (2 4 6)
+
+
+8. LET, PROGN AND PRINT
+-----------------------
+LET gives names that only exist inside it. PROGN does several things
+in order and gives back the last one. PRINT shows a value as it goes.
+
+   (let ((a 3) (b 4)) (+ (* a a) (* b b)))
+        25
+   (progn (print 'one) (print 'two) 'done)
+        ONE
+        TWO
+        DONE
+   (define countdown (lambda (n) (if (= n 0) 'liftoff (progn (print n) (countdown (- n 1))))))
+        COUNTDOWN
+   (countdown 3)
+        3
+        2
+        1
+        LIFTOFF
+
+
+9. FUNCTIONS THAT MAKE FUNCTIONS
+--------------------------------
+   (define adder (lambda (n) (lambda (x) (+ x n))))
+        ADDER
+   (define add5 (adder 5))
+        ADD5
+   (add5 10)
+        15
+   (map (adder 100) '(1 2 3))
+        (101 102 103)
+
+
+10. MISTAKES ARE FINE
+---------------------
+   (car 5)
+        ERROR: not a list: 5
+   (/ 1 0)
+        ERROR: division by zero
+   (undefined-thing 3)
+        ERROR: unbound symbol UNDEFINED-THING
+
+An ERROR just stops that one line. Fix it with Up and try again.
+
+
+11. SOUND, SCREEN AND TIME (try these on the laptop)
+----------------------------------------------------
+   (beep 440)
+   (hush)
+   (progn (beep 440) (wait 18) (hush))
+
+BEEP starts a note (440 is the A note), HUSH stops it, WAIT 18 waits
+about a second (the clock ticks 18 times a second).
+
+   (progn (graphics) (pixel 160 100 15) (key) (text))
+
+GRAPHICS switches to a 320 x 200 picture, PIXEL x y colour sets one
+dot, KEY waits for a key, TEXT comes back. Colours are 0 to 255.
+
+   (progn (graphics) (line 0 0 319 199 4) (rect 100 50 120 100 2) (gprint 110 90 'hello 15) (key) (text))
+
+LINE, RECT (filled box) and GPRINT (writes a value) draw too.
+
+A small light show, using a loop that calls itself last:
+
+   (define dots (lambda (n) (if (> n 0) (progn (pixel (random 320) (random 200) (random 256)) (dots (- n 1))) 'done)))
+   (progn (graphics) (dots 5000) (key) (text))
+
+   (ticks)
+        1
+
+TICKS is the clock: 18 a second since midnight. Yours will differ.
+
+
+12. KEEPING YOUR WORK
+---------------------
+   (save)
+
+Writes every function you defined to saved.lisp, loaded at each start.
+(defined) lists them. Bigger programs are nicer in a file: in Files,
+press n, call it something.lisp, write the defines there, and press F5
+to run it. Everything in .lisp files loads at startup.
+
+   (dir)
+   (load 'piano.lisp)
+   (edit 'hello.lisp)
+
+DIR lists the files, LOAD runs one, EDIT opens one in the editor.
+
+
+13. NOW WHAT?
+-------------
+- Open piano.lisp and read it: everything in it is from this file.
+- Change the notes in it, press F5, play with (piano).
+- Try 3-math.txt: the Math mode is written in this same Lisp
+  (the file cas.lisp in the source code).
